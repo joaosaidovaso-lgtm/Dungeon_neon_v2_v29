@@ -1652,13 +1652,13 @@ const actions = {
   import: () => { const v = $('#save-text').value.trim(); if (v) importSave(v); else toast('Cole o texto do save na caixa primeiro'); },
   'import-file': () => $('#file-import').click()
 };
-// Delegação em fase de captura: mantém os botões responsivos mesmo se algum
-// componente interno interromper a propagação normal do clique no mobile.
-document.addEventListener('click', e => {
+// Entrada unificada para mouse, toque e teclado. O pointerup cobre o toque
+// no Android; o click permanece como fallback para teclado e navegadores antigos.
+let lastUiPointerActionAt = 0;
+function dispatchUiButton(e){
   const target = e.target instanceof Element ? e.target : e.target && e.target.parentElement;
   const b = target && target.closest('button[data-action],button[data-toggle],button[data-quality]');
-  if (!b || b.disabled) return;
-  e.preventDefault();
+  if (!b || b.disabled) return false;
   try {
     audio.unlock();
     if (b.dataset.toggle) { audio.play('ui'); toggle(b.dataset.toggle); }
@@ -1666,10 +1666,29 @@ document.addEventListener('click', e => {
     else {
       const action = actions[b.dataset.action];
       if (typeof action === 'function') { audio.play('ui'); action(b); }
+      else return false;
     }
+    return true;
   } catch (err) {
-    console.error('Falha ao executar botão do menu:', err);
-    toast('Não foi possível executar esta opção. Tente novamente.');
+    console.error('Falha ao executar botão da interface:', err);
+    toast('Erro ao abrir esta opção. Tente novamente.');
+    return true;
+  }
+}
+document.addEventListener('pointerup', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (dispatchUiButton(e)) {
+    lastUiPointerActionAt = performance.now();
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
+document.addEventListener('click', e => {
+  // O click sintético que vem depois do toque não deve executar a ação duas vezes.
+  if (e.detail !== 0 && performance.now() - lastUiPointerActionAt < 800) return;
+  if (dispatchUiButton(e)) {
+    e.preventDefault();
+    e.stopPropagation();
   }
 }, true);
 $$('[data-set]').forEach(i => {
