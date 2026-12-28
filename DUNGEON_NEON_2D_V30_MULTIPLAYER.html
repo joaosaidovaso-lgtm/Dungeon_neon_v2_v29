@@ -1652,14 +1652,26 @@ const actions = {
   import: () => { const v = $('#save-text').value.trim(); if (v) importSave(v); else toast('Cole o texto do save na caixa primeiro'); },
   'import-file': () => $('#file-import').click()
 };
+// Delegação em fase de captura: mantém os botões responsivos mesmo se algum
+// componente interno interromper a propagação normal do clique no mobile.
 document.addEventListener('click', e => {
-  audio.unlock();
-  const b = e.target.closest('[data-action],[data-toggle],[data-quality]');
-  if (!b) return;
-  if (b.dataset.toggle) { audio.play('ui'); toggle(b.dataset.toggle); }
-  else if (b.dataset.quality) { audio.play('ui'); save.settings.quality = b.dataset.quality; persist(); applySettings(); }
-  else if (actions[b.dataset.action]) { audio.play('ui'); actions[b.dataset.action](b); }
-});
+  const target = e.target instanceof Element ? e.target : e.target && e.target.parentElement;
+  const b = target && target.closest('button[data-action],button[data-toggle],button[data-quality]');
+  if (!b || b.disabled) return;
+  e.preventDefault();
+  try {
+    audio.unlock();
+    if (b.dataset.toggle) { audio.play('ui'); toggle(b.dataset.toggle); }
+    else if (b.dataset.quality) { audio.play('ui'); save.settings.quality = b.dataset.quality; persist(); applySettings(); }
+    else {
+      const action = actions[b.dataset.action];
+      if (typeof action === 'function') { audio.play('ui'); action(b); }
+    }
+  } catch (err) {
+    console.error('Falha ao executar botão do menu:', err);
+    toast('Não foi possível executar esta opção. Tente novamente.');
+  }
+}, true);
 $$('[data-set]').forEach(i => {
   i.addEventListener('input', () => { save.settings[i.dataset.set] = Number(i.value); applySettings(); });
   i.addEventListener('change', persist);
