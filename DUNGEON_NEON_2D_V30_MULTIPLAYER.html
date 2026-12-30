@@ -63,7 +63,7 @@ h1,h2,h3,strong,.btn,.dock button,.chip,#banner,.hero-tag,#fade span,.pad button
 .btn.small{font-size:.82rem;min-height:2.3rem;padding:.3rem .75rem}
 .btn.danger{background:linear-gradient(#5a1624,#3a0d17);border-color:#ff5d6c66}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
-.dock{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-top:.25rem}
+.dock{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:.25rem}
 .dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;height:3.5rem;border-radius:.8rem;background:#0b1529e0;border:1px solid var(--line);font-size:.74rem;color:#cfdcef}
 .dock button:active{transform:scale(.94)}
 .dock i{font-style:normal;font-size:1.25rem;line-height:1.2}
@@ -245,6 +245,33 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
 .btn.gold{box-shadow:0 .22rem 0 #7a4a10,0 0 1.1rem #ffc04a77}
 .dock button:hover,.class-card:active{box-shadow:0 0 .8rem #54e3ff66}
 
+/* ---------- dificuldade ---------- */
+.diffs{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin:.1rem 0 .15rem}
+.diffs .btn{font-size:.76rem;min-height:2rem;padding:.2rem .25rem;white-space:nowrap}
+.diffs .btn.on{border-color:#ffd76a;box-shadow:0 0 .7rem #ffd76a88,inset 0 0 0 1px #ffd76a;color:#ffe9a8}
+.diffs .btn:disabled:not(.on){opacity:.35}
+.diffs .btn.on:disabled{opacity:1;filter:none}
+.diff-info{margin:0 0 .4rem;font-size:.68rem}
+#coop-room .diffs{margin-top:.5rem}
+@media (max-height:460px){#classes .class-card img{height:4.9rem}#classes .gender{margin-bottom:.3rem}#classes .gender .btn{min-height:1.9rem}#classes .diffs .btn{min-height:1.8rem}#classes .diff-info{margin-bottom:.25rem}#classes .class-card span{font-size:.68rem}}
+
+/* ---------- conta e placar ---------- */
+.top-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.6rem;align-items:start}
+.acc>div{display:flex;flex-direction:column;gap:.4rem;width:100%;align-items:stretch;text-align:center}
+.acc>div[hidden]{display:none}
+.acc input{width:100%;min-width:0;padding:.45rem .6rem;border-radius:.6rem;border:1px solid var(--line);background:#050b18;color:#fff;font-size:1rem}
+.acc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.warn-pass{color:#ffd76a;font-size:.66rem}
+#acc-who{font-size:1.4rem;color:#ffe9a8}
+#top-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;max-height:62vh;overflow:auto}
+#top-list li{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:.6rem;background:#0b1529e0;border:1px solid var(--line);font-size:.86rem}
+#top-list li b{min-width:2rem}
+#top-list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top-list li i{font-style:normal;color:#8fe9ff}
+#top-list li.me{border-color:#ffd76a;box-shadow:0 0 .7rem #ffd76a77}
+#top-list li.empty{justify-content:center;color:#93a7c4}
+@media (max-width:560px){.top-cols{grid-template-columns:1fr}#top-list{max-height:none}}
+
 </style>
 </head>
 <body>
@@ -302,7 +329,8 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
         <button data-action="skins"><i>🎭</i>Skins</button>
         <button data-action="saves"><i>💾</i>Saves</button>
         <button data-action="settings"><i>⚙️</i>Ajustes</button>
-        <button data-action="coop"><i>🌐</i>Online<u>novo</u></button>
+        <button data-action="coop"><i>🌐</i>Online</button>
+        <button data-action="top"><i>🏆</i>Top<u>novo</u></button>
       </nav>
     </div>
     <div class="menu-hero">
@@ -319,6 +347,7 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
     <div class="panel-body">
       <p class="warn" id="run-warning" hidden></p>
       <div class="gender"><button class="btn small" data-action="gender" data-g="m">👦 Homem</button><button class="btn small" data-action="gender" data-g="f">👧 Mulher</button></div>
+      <div class="diffs"><button class="btn small" data-action="diff" data-d="easy">🙂 Fácil</button><button class="btn small" data-action="diff" data-d="normal">⚔️ Normal</button><button class="btn small" data-action="diff" data-d="hard">🔥 Difícil</button><button class="btn small" data-action="diff" data-d="insane">💀 Impossível</button></div><p class="hint center diff-info"></p>
       <div class="classes">
         <button class="class-card op" data-action="pick" data-class="gunslinger">
           <img alt="" id="img-op"><strong>OPERADOR</strong><span>Espada. Golpe rápido que acerta vários de perto.</span>
@@ -438,6 +467,29 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
 </section>
 
 <!-- FIM DE JOGO -->
+<section class="screen dim" id="top" hidden>
+  <div class="panel wide">
+    <header><h2>🏆 Top Global de Gemas</h2><button class="x" data-action="back" aria-label="Fechar">✕</button></header>
+    <div class="panel-body top-cols">
+      <div class="coop-box acc">
+        <div id="acc-out">
+          <b>Sua conta</b>
+          <input id="acc-name" maxlength="12" placeholder="Nome" autocomplete="username" spellcheck="false" autocapitalize="off">
+          <input id="acc-pass" type="password" maxlength="32" placeholder="Senha (6 ou mais)" autocomplete="current-password">
+          <div class="acc-btns"><button class="btn small gold" data-action="acc-create">Criar conta</button><button class="btn small" data-action="acc-login">Entrar</button></div>
+          <small class="warn-pass">⚠ Não use a senha do seu e-mail ou rede social: o placar fica num servidor público.</small>
+        </div>
+        <div id="acc-in" hidden>
+          <small>Logado como</small><b id="acc-who"></b><small id="acc-rank"></small>
+          <small>Conta toda gema que você ganha. Gastar na loja não tira pontos.</small>
+          <button class="btn small danger" data-action="acc-logout">Sair da conta</button>
+        </div>
+        <p class="hint center" id="acc-status" aria-live="polite"></p>
+      </div>
+      <ol id="top-list"></ol>
+    </div>
+  </div>
+</section>
 <section class="screen dim" id="coop" hidden>
   <div class="panel wide">
     <header><h2>🌐 Jogar com amigo</h2><button class="x" data-action="coop-close" aria-label="Fechar">✕</button></header>
@@ -455,6 +507,7 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
           <div class="coop-box"><canvas id="coop-p1" width="160" height="150"></canvas><b id="coop-n1"></b><small id="coop-s1"></small></div>
           <div class="coop-box"><canvas id="coop-p2" width="160" height="150"></canvas><b id="coop-n2"></b><small id="coop-s2"></small></div>
         </div>
+        <div class="diffs"><button class="btn small" data-action="diff" data-d="easy">🙂 Fácil</button><button class="btn small" data-action="diff" data-d="normal">⚔️ Normal</button><button class="btn small" data-action="diff" data-d="hard">🔥 Difícil</button><button class="btn small" data-action="diff" data-d="insane">💀 Impossível</button></div><p class="hint center diff-info"></p>
         <div class="coop-actions">
           <button class="btn small" data-action="coop-class" id="coop-class">Herói</button>
           <button class="btn small" data-action="coop-gender" id="coop-gender">👦 Homem ⇄</button>
@@ -543,6 +596,15 @@ const BIOMES = [
     foes:[ {name:'Goblin Magma',kind:'goblin',hp:90,speed:100,dmg:12}, {name:'Drone Ígneo',kind:'drone',hp:70,speed:120,dmg:11,color:'#ef4444'} ],
     boss:{name:'SENHOR DO ABISMO',hp:1050,speed:86,dmg:19,tint:'ember'} }
 ];
+// dificuldade: vida e força dos monstros, rapidez, quantos vêm, cristais ganhos e cura entre salas
+const DIFFS = {
+  easy:  { name:'Fácil',      icon:'🙂', hp:.8,   dmg:.6,  spd:.92,  cd:1.3, wind:1.3, extra:0, gem:1, heal:35, drop:.3,  info:'Para aprender. Cristais normais.' },
+  normal:{ name:'Normal',     icon:'⚔️', hp:1.2,  dmg:1.35, spd:1.08, cd:.9,  wind:1,   extra:1, gem:1, heal:25, drop:.18, info:'Luta de verdade. Cristais normais.' },
+  hard:  { name:'Difícil',    icon:'🔥', hp:1.9,  dmg:2.1, spd:1.22, cd:.6,  wind:.8,  extra:2, gem:2, heal:12, drop:.1,  info:'Monstros fortes e rápidos. Cristais em DOBRO.' },
+  insane:{ name:'Impossível', icon:'💀', hp:2.9,  dmg:3.4, spd:1.4,  cd:.4,  wind:.62, extra:4, gem:3, heal:0,  drop:.04, info:'Três golpes e já era. Sem cura entre salas. Cristais x3.' }
+};
+const diffId = () => (net.playing && net.role === 'guest' && net.diff) || save.diff;
+const diff = () => DIFFS[diffId()] || DIFFS.normal;
 const biomeIndex = room => Math.floor((Math.max(1, room) - 1) / 5) % BIOMES.length;
 const isBossRoom = room => room % 5 === 0;
 
@@ -565,7 +627,7 @@ const SLOT_KEY = 'dungeon_neon_3d_fps_active_slot_v6';
 function defaultSave(){
   return { gems:0, room:1, hp:100, shield:100, weaponId:'plasma', ownedWeapons:['plasma'], skinId:'neon', ownedSkins:['neon'], gender:'m',
     playerClass: store.get('dungeon_neon_class') === 'mage' ? 'mage' : 'gunslinger',
-    autoFire:false, hasSavedRun:false, savedAt:'',
+    autoFire:false, diff:'normal', hasSavedRun:false, savedAt:'',
     settings:{ quality:'Alta', volume:65, music:40, touchScale:100, hudOpacity:100, saturation:115, contrast:106, brightness:102, audio:true, shake:true, fps:false } };
 }
 function normalize(raw){
@@ -575,6 +637,7 @@ function normalize(raw){
   s.gems = Math.floor(num(s.gems, 0, 0, 1e9));
   s.room = Math.floor(num(s.room, 1, 1, 9999));
   s.gender = s.gender === 'f' ? 'f' : 'm';
+  if (!['easy','normal','hard','insane'].includes(s.diff)) s.diff = 'normal';
   s.hp = num(s.hp, 100, 0, 100); s.shield = num(s.shield, 100, 0, 100);
   s.ownedWeapons = Array.isArray(s.ownedWeapons) ? s.ownedWeapons.filter(id => CORES.some(c => c.id === id)) : [];
   if (!s.ownedWeapons.includes('plasma')) s.ownedWeapons.unshift('plasma');
@@ -750,6 +813,11 @@ function heroFrame(cls, k, id = save.skinId, gd = save.gender){
   if (cls === 'mage') return { f, src:f.img, scale:HERO_H.mage / SPR.mage[0].h };
   return { f, src:skinFrame(k, s, gd), scale:HERO_H.gunslinger / SPR.hero[0].h };
 }
+function renderDiff(){
+  const id = diffId(), D = diff();
+  $$('[data-action="diff"]').forEach(b => { b.classList.toggle('on', b.dataset.d === id); b.disabled = !!(net.link && net.role === 'guest'); });
+  $$('.diff-info').forEach(e => e.textContent = D.info);
+}
 function renderGender(){ const f = save.gender === 'f'; document.querySelector('.class-card.op strong').textContent = f ? 'OPERADORA' : 'OPERADOR'; document.querySelector('.class-card.mg strong').textContent = f ? 'FEITICEIRA' : 'FEITICEIRO'; document.querySelectorAll('[data-action="gender"]').forEach(b => b.classList.toggle('on', b.dataset.g === save.gender)); }
 function classImages(){
   for (const [sel, cls] of [['#img-op', 'gunslinger'], ['#img-mg', 'mage']]) { const src = heroFrame(cls, 0).src; $(sel).src = src.toDataURL ? src.toDataURL() : src.src; }
@@ -796,8 +864,9 @@ function newWorld(kind, room){
 }
 function makeFoe(spec, x, extra = {}){
   const loop = world.kind === 'open' ? 1 : (1 + (world.room - 1) * .07);
-  const hp = Math.round(spec.hp * (extra.boss ? 1 + Math.floor((world.room - 1) / 20) * .6 : loop));
-  return { name:spec.name, kind:extra.kind || spec.kind || 'goblin', x, y:0, hp, maxHp:hp, speed:spec.speed * rand(.92, 1.08), dmg:spec.dmg,
+  const D = diff();
+  const hp = Math.round(spec.hp * D.hp * (extra.boss ? 1 + Math.floor((world.room - 1) / 20) * .6 : loop));
+  return { name:spec.name, kind:extra.kind || spec.kind || 'goblin', x, y:0, hp, maxHp:hp, speed:spec.speed * D.spd * rand(.92, 1.08), dmg:Math.round(spec.dmg * D.dmg),
     color:spec.color, prism:spec.prism, big:spec.big || 1, tint:spec.tint !== undefined ? spec.tint : BIOMES[world.biome].tint,
     boss:false, state:'idle', t:0, atkCd:rand(.3, 1), face:-1, phase:rand(0, TAU), flash:0, knock:0, special:4, hit:false, summoned:false, ...extra };
 }
@@ -815,11 +884,11 @@ function buildRoom(room){
     world.platforms = [{ x:300, y:88, w:170 }, { x:760, y:112, w:150 }, { x:1180, y:88, w:170 }];
     addFoe(B.boss, 1100, { boss:true, kind:'brute' });
   } else {
-    const n = 5 + Math.min(3, Math.floor((room - 1) / 3));
+    const n = 5 + Math.min(3, Math.floor((room - 1) / 3)) + diff().extra;
     for (let i = 0; i < n; i++) addFoe(B.foes[i % 2], 520 + i * (1180 / (n - 1)) + rand(-30, 30));
   }
   // cristais em cima de duas plataformas: motivo para pular
-  [1, 3].forEach(i => { const p = world.platforms[i] || world.platforms[0]; world.drops.push({ type:'gem', x:p.x + p.w/2, y:p.y + 4, value:8, vy:0, floor:p.y + 4, t:rand(0, 6) }); });
+  [1, 3].forEach(i => { const p = world.platforms[i] || world.platforms[0]; world.drops.push({ type:'gem', x:p.x + p.w/2, y:p.y + 4, value:8 * diff().gem, vy:0, floor:p.y + 4, t:rand(0, 6) }); });
   snapCam = true;
 }
 function buildOpen(){
@@ -883,8 +952,8 @@ function killFoe(f){
   burst(f.x, f.y + bodyHeight(f), f.boss ? '#ffd166' : '#a6e66b', f.boss ? 36 : 14, f.boss ? 1.5 : 1);
   audio.play('kill'); addShake(f.boss ? 14 : 4); dust(f.x, f.y, f.boss ? 24 : 9, 1.6); sparks(f.x, f.y + bodyHeight(f), '#ffd166', f.boss ? 30 : 8);
   const gems = f.boss ? 6 : 1;
-  for (let i = 0; i < gems; i++) world.drops.push({ type:'gem', x:f.x + rand(-12,12)*(gems > 1 ? 4 : 1), y:f.y + 30, value:f.boss ? 20 : 16, vy:rand(180,320), floor:0, t:rand(0,6) });
-  if (!f.boss && Math.random() < .2) world.drops.push({ type:'heart', x:f.x + 24, y:f.y + 30, value:18, vy:260, floor:0, t:0 });
+  for (let i = 0; i < gems; i++) world.drops.push({ type:'gem', x:f.x + rand(-12,12)*(gems > 1 ? 4 : 1), y:f.y + 30, value:(f.boss ? 20 : 16) * diff().gem, vy:rand(180,320), floor:0, t:rand(0,6) });
+  if (!f.boss && Math.random() < diff().drop) world.drops.push({ type:'heart', x:f.x + 24, y:f.y + 30, value:18, vy:260, floor:0, t:0 });
   if (f.boss) { banner('CHEFE DERROTADO!', 2200); hitstop = .25; }
   const q = world.quest;
   if (q && q.state === 1 && ++q.kills >= q.goal) { q.state = 2; say('Missão', 'Feito! Volte para falar com a Lina.'); }
@@ -941,7 +1010,7 @@ function talk(){
     const q = world.quest;
     if (q.state === 0) { q.state = 1; q.kills = 0; say(n.name, `Os goblins tomaram a estrada. Derrote ${q.goal} e eu pago 120 cristais.`, 5000); }
     else if (q.state === 1) say(n.name, `Ainda faltam ${q.goal - q.kills}. Vai lá!`);
-    else if (q.state === 2) { q.state = 3; save.gems += 120; persist(); audio.play('clear'); banner('+120 CRISTAIS'); say(n.name, 'A estrada está segura. Obrigada!'); }
+    else if (q.state === 2) { q.state = 3; const pay = 120 * diff().gem; earnGems(pay); persist(); audio.play('clear'); banner(`+${pay} CRISTAIS`); say(n.name, 'A estrada está segura. Obrigada!'); }
     else say(n.name, 'Obrigada de novo, aventureiro.');
   } else if (n.id === 'orun') {
     say(n.name, 'Deixa eu ver o que tenho na bigorna.');
@@ -1048,7 +1117,7 @@ function update(dt){
     if (!W.cleared && !W.foes.length) { W.cleared = true; audio.play('clear'); setTimeout(() => { if (world === W && !hero.dead) banner('SALA LIMPA!  ▶▶'); }, isBossRoom(W.room) ? 2300 : 250); }
     const atPortal = p => !p.dead && Math.abs(p.x - (W.len - 110)) < 34 && p.y < 90;
     if (W.cleared && (atPortal(hero) || (mateAlive() && atPortal(net.mate)))) nextRoom();
-  } else if (W.foes.length < 6) {
+  } else if (W.foes.length < 6 + diff().extra) {
     W.spawnT -= dt;
     if (W.spawnT <= 0) {
       W.spawnT = 5;
@@ -1137,19 +1206,19 @@ function updateFoes(dt){
         break;
       }
       case 'windup':                      // o "!" avisa: dá tempo de rolar ou pular
-        if (f.t > (f.boss ? .55/rage : .42)) set('swing');
+        if (f.t > (f.boss ? .55/rage : .42) * diff().wind) set('swing');
         break;
       case 'swing':
         if (fly) f.x += f.face * 230 * dt;
         for (const p of alive) { const flag = p === hero ? 'hit' : 'hit2'; if (!f[flag] && Math.abs(p.x - f.x) < reach + 16 && (p.x - f.x)*f.face > -20 && Math.abs(p.y - (fly ? Math.max(0, f.y - 40) : f.y)) < (f.boss ? 100 : 68)) { f[flag] = true; hurtTarget(p, f.dmg, f.x); } }
-        if (f.t > .2) { set('recover'); f.atkCd = f.boss ? 1.1/rage : rand(1, 1.5); }
+        if (f.t > .2) { set('recover'); f.atkCd = (f.boss ? 1.1/rage : rand(1, 1.5)) * diff().cd; }
         break;
       case 'recover':
         if (f.t > .35) set('chase');
         break;
       case 'aim':                         // investida do chefe
         f.face = dir;
-        if (f.t > .8/rage) { set('charge'); audio.play('dash'); }
+        if (f.t > .8/rage * diff().wind) { set('charge'); audio.play('dash'); }
         break;
       case 'charge':
         f.x += f.face * 470 * dt;
@@ -1177,7 +1246,7 @@ function nextRoom(){
   const next = world.room + 1;
   const fade = $('#fade'); fade.querySelector('span').textContent = `SALA ${next}`; fade.classList.add('on');
   setTimeout(() => {
-    save.hp = Math.min(100, save.hp + 30); save.shield = 100;
+    save.hp = Math.min(100, save.hp + diff().heal); save.shield = diff().heal ? 100 : Math.max(save.shield, 40);
     buildRoom(next); save.hasSavedRun = true; persist();
     toast(`Progresso salvo · Sala ${next}`);
     fade.classList.remove('on'); transitioning = false;
@@ -1650,11 +1719,11 @@ function setText(id, v){ if (hudCache[id] !== v) { hudCache[id] = v; $(id).textC
 function setWidth(id, v){ const k = id + 'w'; v = Math.round(v); if (hudCache[k] !== v) { hudCache[k] = v; $(id).style.width = v + '%'; } }
 function setHidden(id, v){ const k = id + 'h'; if (hudCache[k] !== v) { hudCache[k] = v; $(id).hidden = v; } }
 function updateHud(){
+  setText('#hud-room', world.kind === 'open' ? diff().name : `Sala ${world.room} · ${diff().name}`);
   setHidden('#net-ping', !net.playing);
   if (net.playing) setText('#net-ping', net.peer ? `${rtcAlive() ? '⚡' : '🌐'} ${net.ping || '…'} ms` : 'sem amigo');
   const W = world;
   setWidth('#hp-fill', save.hp); setWidth('#sh-fill', save.shield); setText('#hp-num', String(Math.ceil(save.hp)));
-  setText('#hud-room', W.kind === 'open' ? 'Mundo aberto' : `Sala ${W.room}`);
   setText('#hud-foes', W.kind === 'open' && W.quest.state === 1 ? `📜 ${W.quest.kills}/${W.quest.goal}` : W.cleared ? '✅ Limpa' : `👾 ${W.foes.length}`);
   const boss = W.foes.find(f => f.boss);
   setHidden('#boss', !boss);
@@ -1718,7 +1787,7 @@ function chooseClass(kind){
   const warn = $('#run-warning');
   warn.hidden = !(kind === 'dungeon' && save.hasSavedRun && save.room > 1);
   warn.textContent = `Novo jogo volta para a Sala 1 (você está na ${save.room}). Cristais, núcleos e skins continuam seus.`;
-  classImages(); renderGender();
+  classImages(); renderGender(); renderDiff();
   openScreen('classes');
 }
 function startPlay(){
@@ -1884,6 +1953,7 @@ const actions = {
   play: () => chooseClass('dungeon'),
   world: () => chooseClass('open'),
   continue: () => startRun(save.room),
+  diff: b => { if (net.link && net.role === 'guest') return; save.diff = b.dataset.d; persist(); renderDiff(); if (net.link) { sendLobby(); renderRoom(); } },
   gender: b => { save.gender = b.dataset.g; persist(); renderGender(); if (screenNow === 'skins') renderSkins(); else classImages(); },
   pick: b => { save.playerClass = b.dataset.class; persist(); if (pending === 'open') startOpen(); else startRun(1); },
   shop: () => { renderShop(); openScreen('shop'); },
@@ -2183,7 +2253,7 @@ function mqttOpen(url, topic, onMessage, onState){
     else if (type === 3) {
       const tl = (body[0] << 8) | body[1];
       let data; try { data = JSON.parse(dec.decode(body.subarray(2 + tl))); } catch(_) { return; }
-      if (data && typeof data === 'object') onMessage(data);
+      if (data && typeof data === 'object') onMessage(data, dec.decode(body.subarray(2, 2 + tl)));
     }
   }
   function feed(chunk){
@@ -2219,15 +2289,15 @@ function mqttOpen(url, topic, onMessage, onState){
   connect();
   return {
     get ready(){ return ready; },
-    send(to, data, lossy){ if (!ready || (lossy && ws && ws.bufferedAmount > 24000)) return; raw(pack(0x30, [...str(to), ...enc.encode(JSON.stringify(data))])); },
+    send(to, data, lossy, keep){ if (!ready || (lossy && ws && ws.bufferedAmount > 24000)) return; raw(pack(keep ? 0x31 : 0x30, [...str(to), ...enc.encode(JSON.stringify(data))])); },
     stale: () => Date.now() - lastRx > 12000, kick,
     close(){ closed = true; clearInterval(ping); clearTimeout(retry); clearTimeout(guard); raw(new Uint8Array([0xE0, 0])); if (ws) ws.close(); }
   };
 }
 
 const net = { role:null, code:'', link:null, id:randomCode(8), peerId:null, peer:null, last:0, playing:false, ready:false,
-  rid:0, nid:0, mate:null, backup:null, beat:0, tSend:0, wSend:0, joinedAt:0, name:'', seq:0, rxId:null, rx:{}, ping:0, beatAt:0, rtcAt:0, rtcTry:0 };
-const NET_VER = 6;                          // os dois precisam do mesmo arquivo
+  rid:0, nid:0, mate:null, backup:null, beat:0, tSend:0, wSend:0, joinedAt:0, name:'', seq:0, rxId:null, rx:{}, ping:0, beatAt:0, rtcAt:0, rtcTry:0, diff:null };
+const NET_VER = 7;                          // os dois precisam do mesmo arquivo
 const isGuest = () => net.playing && net.role === 'guest';
 const topicFor = side => `dungeonneon/v30/${net.code}/${side}`;
 function mqttSend(data, lossy){ if (net.link && net.role) net.link.send(topicFor(net.role === 'host' ? 'g' : 'h'), data, lossy); }
@@ -2290,8 +2360,8 @@ async function rtcSignal(m){
   } catch(_) {}
 }
 const coopStatus = msg => { $('#coop-status').textContent = msg || ''; };
-const myInfo = () => ({ id:net.id, name:net.name || (net.role === 'host' ? 'Jogador 1' : 'Jogador 2'), cls:save.playerClass, skin:save.skinId, gd:save.gender, ready:net.ready, v:NET_VER });
-const cleanInfo = m => ({ name:String(m.name || 'Amigo').slice(0, 10), cls:m.cls === 'mage' ? 'mage' : 'gunslinger', skin:SKINS.some(s => s.id === m.skin) ? m.skin : 'neon', gd:m.gd === 'f' ? 'f' : 'm', ready:!!m.ready, v:m.v | 0 });
+const myInfo = () => ({ id:net.id, name:net.name || (net.role === 'host' ? 'Jogador 1' : 'Jogador 2'), cls:save.playerClass, skin:save.skinId, gd:save.gender, ready:net.ready, v:NET_VER, df:save.diff });
+const cleanInfo = m => ({ name:String(m.name || 'Amigo').slice(0, 10), cls:m.cls === 'mage' ? 'mage' : 'gunslinger', skin:SKINS.some(s => s.id === m.skin) ? m.skin : 'neon', gd:m.gd === 'f' ? 'f' : 'm', ready:!!m.ready, v:m.v | 0, df:DIFFS[m.df] ? m.df : 'normal' });
 
 function netName(){
   net.name = $('#coop-name').value.trim().slice(0, 10);
@@ -2340,7 +2410,7 @@ async function coopJoin(){
 function netLeave(){
   netAttempt++;
   if (net.link) { netSend({ t:'bye', id:net.id }); mqttSend({ t:'bye', id:net.id }); net.link.close(); }
-  clearInterval(net.beat); rtcClose(); Object.assign(net, { rxId:null, rx:{}, ping:0, rtcTry:0, rtcAt:0 });
+  clearInterval(net.beat); rtcClose(); Object.assign(net, { rxId:null, rx:{}, ping:0, rtcTry:0, rtcAt:0, diff:null });
   if (net.backup) { save.room = net.backup.room; save.hasSavedRun = net.backup.hasSavedRun; }
   Object.assign(net, { role:null, code:'', link:null, peerId:null, peer:null, playing:false, ready:false, mate:null, backup:null, joinedAt:0 });
   persist(); renderRoom();
@@ -2392,7 +2462,7 @@ function onNet(m){
     if (m.t === 'full') { if (m.to === net.id) { netLeave(); coopStatus('Essa sala já está cheia.'); } return; }
     if (m.t === 'lobby') {
       if (m.to !== net.id) return;
-      const fresh = !net.peer; net.peer = cleanInfo(m); net.last = now; if (fresh) { coopStatus(''); audio.play('clear'); }
+      const fresh = !net.peer; net.peer = cleanInfo(m); net.diff = net.peer.df; net.last = now; if (fresh) { coopStatus(''); audio.play('clear'); }
       renderRoom(); return;
     }
   }
@@ -2412,12 +2482,12 @@ function onNet(m){
   } else if (net.role === 'guest') {
     if (m.t === 'w') netWorld(m);
     else if (world && m.t === 'hurt') { if (Math.abs(hero.x - (+m.x || 0)) < 180) hurtHero(+m.d || 0, +m.x || 0); }   // já desviou? não leva
-    else if (m.t === 'gem') { save.gems += +m.v || 0; persist(); audio.play('gem'); floatText(hero.x, hero.y + 120, '+' + (+m.v || 0), '#ffd76a', 18); }
+    else if (m.t === 'gem') { earnGems(clamp(+m.v || 0, 0, 500)); persist(); audio.play('gem'); floatText(hero.x, hero.y + 120, '+' + (+m.v || 0), '#ffd76a', 18); }
     else if (m.t === 'heal') { save.hp = Math.min(100, save.hp + (+m.v || 0)); audio.play('heal'); }
   }
 }
 // cristais são dos dois
-function giveGem(v){ save.gems += v; persist(); if (net.playing) netSend({ t:'gem', v }); }
+function giveGem(v){ earnGems(v); persist(); if (net.playing) netSend({ t:'gem', v }); }
 
 function netMate(m){
   if (!net.mate) net.mate = { x:+m.x, y:+m.y };
@@ -2431,17 +2501,18 @@ function netState(){
 }
 function netWorldState(){
   const W = world;
-  return { t:'w', id:net.id, rid:net.rid, room:W.room, c:W.cleared ? 1 : 0, go:transitioning ? 1 : 0,
+  return { t:'w', id:net.id, df:save.diff, rid:net.rid, room:W.room, c:W.cleared ? 1 : 0, go:transitioning ? 1 : 0,
     f:W.foes.map(f => ({ i:f.id, n:f.name, k:f.kind, x:Math.round(f.x), y:Math.round(f.y), h:Math.round(f.hp), m:f.maxHp, s:f.state, d:f.face, fl:f.flash > 0 ? 1 : 0, b:f.big, B:f.boss ? 1 : 0, tn:f.tint, c:f.color, pr:f.prism ? 1 : 0 })),
     d:W.drops.map(d => { if (!d.id) d.id = ++net.nid; return [d.id, d.type, Math.round(d.x), Math.round(d.y), d.value]; }) };
 }
 // convidado: aplica o mundo que veio do anfitrião
 function netWorld(m){
+  if (DIFFS[m.df]) net.diff = m.df;
   if (!net.playing || m.rid !== net.rid) {
     if (m.go) return;
     const prev = net.playing && world ? world.room : 0;
     if (!net.playing) { net.playing = true; net.backup = { room:save.room, hasSavedRun:save.hasSavedRun }; save.hp = 100; save.shield = 100; }
-    else if (m.room > prev) { save.hp = Math.min(100, save.hp + 30); save.shield = 100; }
+    else if (m.room > prev) { save.hp = Math.min(100, save.hp + diff().heal); save.shield = diff().heal ? 100 : Math.max(save.shield, 40); }
     else { save.hp = 100; save.shield = 100; }
     net.rid = m.rid; stopCine(); buildRoom(clamp(m.room | 0, 1, 999)); world.foes = []; world.drops = []; net.mate = null;
     startPlay(); roomIntro();
@@ -2501,6 +2572,7 @@ function drawMate(cam, t){
 function renderRoom(){
   const inRoom = !!net.link;
   $('#coop-enter').hidden = inRoom; $('#coop-room').hidden = !inRoom;
+  renderDiff();
   if (!inRoom) return;
   const host = net.role === 'host', mine = myInfo();
   $('#coop-code').textContent = net.code;
@@ -2571,6 +2643,164 @@ Object.assign(actions, {
   'coop-leave': () => { netLeave(); coopStatus('Você saiu da sala.'); },
   'coop-close': () => { netLeave(); back(); }
 });
+
+
+/* ================= conta e Top Global de gemas ================= */
+// Sem servidor próprio: cada conta é uma mensagem guardada ("retained") em servidores públicos.
+// A senha nunca é enviada; vai só um resumo embaralhado dela. Não é segurança de banco.
+const TOP_ROOT = 'dn-gemas-k7q4x/v1/u/';
+const ACC_KEY = 'dungeon_neon_account', KNOWN_KEY = 'dungeon_neon_known';
+const NAME_RE = /^[A-Za-zÀ-ÿ0-9 _.-]{3,12}$/;
+const slugOf = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_.-]+/g, '_');
+
+/* ---------- SHA-256 em JS puro: funciona igual em qualquer celular ---------- */
+const SHA_K = [], SHA_H = [];
+for (let n = 2; SHA_K.length < 64; n++) {
+  let prime = true; for (let d = 2; d*d <= n; d++) if (n % d === 0) { prime = false; break; }
+  if (!prime) continue;
+  if (SHA_H.length < 8) SHA_H.push((Math.sqrt(n) % 1 * 4294967296) | 0);
+  SHA_K.push((Math.cbrt(n) % 1 * 4294967296) | 0);
+}
+function sha256(msg){
+  const len = msg.length, n = ((len + 8 >> 6) + 1) << 4, w = new Int32Array(n), x = new Int32Array(64), H = SHA_H.slice();
+  for (let i = 0; i < len; i++) w[i >> 2] |= msg[i] << (24 - (i % 4)*8);
+  w[len >> 2] |= 0x80 << (24 - (len % 4)*8); w[n - 1] = len*8;
+  for (let o = 0; o < n; o += 16) {
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], gg = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) x[i] = w[o + i];
+      else { const p = x[i-15], q = x[i-2]; x[i] = (x[i-16] + x[i-7] + ((p>>>7 | p<<25) ^ (p>>>18 | p<<14) ^ (p>>>3)) + ((q>>>17 | q<<15) ^ (q>>>19 | q<<13) ^ (q>>>10))) | 0; }
+      const t1 = (h + ((e>>>6 | e<<26) ^ (e>>>11 | e<<21) ^ (e>>>25 | e<<7)) + ((e & f) ^ (~e & gg)) + SHA_K[i] + x[i]) | 0;
+      const t2 = (((a>>>2 | a<<30) ^ (a>>>13 | a<<19) ^ (a>>>22 | a<<10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = gg; gg = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, gg, h].forEach((v, i) => H[i] = (H[i] + v) | 0);
+  }
+  const out = new Uint8Array(32); H.forEach((v, i) => { for (let k = 0; k < 4; k++) out[i*4 + k] = v >>> (24 - k*8); });
+  return out;
+}
+const toHex = b => [...b].map(v => v.toString(16).padStart(2, '0')).join('');
+function passHash(salt, pass){
+  let h = sha256(new TextEncoder().encode(salt + ':' + pass));
+  for (let i = 0; i < 25000; i++) h = sha256(h);
+  return toHex(h);
+}
+
+/* ---------- placar ---------- */
+const board = new Map();
+let topLinks = [], pubTimer = 0, drawTimer = 0, accBusy = false;
+const readJson = k => { try { return JSON.parse(store.get(k)) || null; } catch(_) { return null; } };
+const topValid = d => !!d && d.v === 1 && typeof d.n === 'string' && NAME_RE.test(d.n) && /^[0-9a-f]{64}$/.test(d.h) && /^[0-9a-f]{16}$/.test(d.s)
+  && Number.isFinite(d.g) && d.g >= 0 && d.g <= 1e9 && Number.isFinite(d.c);
+let account = readJson(ACC_KEY);
+if (account && !topValid({ v:1, ...account })) account = null;
+
+function saveAccount(){
+  if (!account) return;
+  store.set(ACC_KEY, JSON.stringify(account));
+  const known = readJson(KNOWN_KEY) || {}; known[slugOf(account.n)] = account; store.set(KNOWN_KEY, JSON.stringify(known));
+}
+function topRecv(d, topic){
+  if (!topValid(d) || !topic) return;
+  const k = slugOf(d.n); if (topic !== TOP_ROOT + k) return;
+  const old = board.get(k);
+  // o nome é de quem criou primeiro; a mesma conta só sobe de pontos
+  if (!old && board.size >= 800) return;
+  if (!old || d.c < old.c || (d.h === old.h && d.g >= old.g)) board.set(k, d);
+  if (account && k === slugOf(account.n)) {
+    const b = board.get(k);
+    if (b.h !== account.h && b.c < account.c) { account = null; store.del(ACC_KEY); accStatus('Esse nome já é de outra conta. Crie com outro nome.'); }
+    else if (b.h === account.h && b.g > account.g) { account.g = b.g; saveAccount(); }
+  }
+  renderTopSoon();
+}
+function topConnect(){
+  if (topLinks.length) return;
+  const urls = window.__brokers || [BROKERS[0], BROKERS[1]];
+  topLinks = urls.map(url => mqttOpen(url, TOP_ROOT + '+', topRecv, st => {
+    if (st === 'on') setTimeout(topPublish, 2000);      // primeiro recebe o que já está guardado
+    renderTopSoon();
+  }));
+}
+const topOnline = () => topLinks.some(l => l.ready);
+function topPublish(){
+  if (!account) return;
+  const k = slugOf(account.n), b = board.get(k);
+  if (b && b.h !== account.h && b.c < account.c) return;
+  if (b && b.h === account.h && b.g > account.g) account.g = b.g;
+  const rec = { v:1, n:account.n, s:account.s, h:account.h, g:account.g, c:account.c, t:Date.now() };
+  let sent = false; topLinks.forEach(l => { if (l.ready) { l.send(TOP_ROOT + k, rec, false, true); sent = true; } });
+  if (sent) { board.set(k, rec); renderTopSoon(); }
+}
+// toda gema ganha passa por aqui: vai para a carteira e, com conta, para o placar
+function earnGems(v){
+  save.gems += v;
+  if (!account || !(v > 0)) return;
+  account.g = Math.min(1e9, account.g + v); saveAccount(); topConnect();
+  if (!pubTimer) pubTimer = setTimeout(() => { pubTimer = 0; topPublish(); }, 3000);
+}
+
+/* ---------- criar conta e entrar ---------- */
+const accStatus = t => { $('#acc-status').textContent = t; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function accForm(){
+  const n = $('#acc-name').value.trim().replace(/\s+/g, ' '), pass = $('#acc-pass').value;
+  if (!NAME_RE.test(n)) { accStatus('Nome: de 3 a 12 letras ou números.'); return null; }
+  if (pass.length < 6) { accStatus('A senha precisa de pelo menos 6 caracteres.'); return null; }
+  accStatus('Conectando…'); topConnect();
+  for (let i = 0; i < 70 && !topOnline(); i++) await sleep(100);
+  if (!topOnline()) { accStatus(noNetText()); return null; }
+  await sleep(1800);                                     // dá tempo do placar chegar
+  return { n, pass, k:slugOf(n) };
+}
+async function accRun(job){
+  if (accBusy) return; accBusy = true;
+  try { const f = await accForm(); if (f) { job(f); $('#acc-pass').value = ''; } } finally { accBusy = false; renderTop(); }
+}
+const accountCreate = () => accRun(f => {
+  if (board.has(f.k)) { accStatus('Esse nome já tem dono. Escolha outro, ou toque em Entrar.'); return; }
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(8)));
+  account = { n:f.n, s:salt, h:passHash(salt, f.pass), g:save.gems, c:Date.now() };
+  saveAccount(); topPublish(); audio.play('clear'); accStatus('Conta criada! Você já está no placar.');
+});
+const accountLogin = () => accRun(f => {
+  const b = board.get(f.k) || (readJson(KNOWN_KEY) || {})[f.k];
+  if (!b) { accStatus('Não achei essa conta. Confira o nome ou crie uma.'); return; }
+  if (passHash(b.s, f.pass) !== b.h) { accStatus('Senha errada.'); audio.play('no'); return; }
+  account = { n:b.n, s:b.s, h:b.h, g:b.g, c:b.c };
+  saveAccount(); topPublish(); audio.play('clear'); accStatus('Entrou!');
+});
+
+function renderTopSoon(){ if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = 0; renderTop(); }, 150); }
+function renderTop(){
+  if (screenNow !== 'top') return;
+  $('#acc-out').hidden = !!account; $('#acc-in').hidden = !account;
+  const me = account ? slugOf(account.n) : null;
+  const list = [...board.entries()].sort((a, b) => b[1].g - a[1].g || a[1].c - b[1].c);
+  const ol = $('#top-list'); ol.textContent = '';
+  list.forEach(([k, r], i) => {
+    if (i >= 50 && k !== me) return;
+    const li = el('li', k === me ? 'me' : '');
+    li.append(el('b', '', ['🥇','🥈','🥉'][i] || `${i + 1}º`), el('span', '', r.n), el('i', '', `💎 ${Math.floor(r.g).toLocaleString('pt-BR')}`));
+    ol.append(li);
+  });
+  if (!list.length) ol.append(el('li', 'empty', topOnline() ? 'Ninguém no placar ainda. Seja o primeiro!' : 'Conectando…'));
+  if (account) {
+    const pos = list.findIndex(([k]) => k === me);
+    $('#acc-who').textContent = account.n;
+    $('#acc-rank').textContent = `💎 ${Math.floor(account.g).toLocaleString('pt-BR')} no placar` + (pos >= 0 ? ` · ${pos + 1}º lugar` : '');
+  }
+}
+
+Object.assign(actions, {
+  top: () => { openScreen('top'); accStatus(''); topConnect(); renderTop(); },
+  'acc-create': accountCreate,
+  'acc-login': accountLogin,
+  'acc-logout': () => { account = null; store.del(ACC_KEY); accStatus('Você saiu da conta.'); renderTop(); },
+});
+$('#acc-pass').addEventListener('keydown', e => { if (e.key === 'Enter') accountLogin(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) topPublish(); });
+if (account) topConnect();
 
 
 // ganchos de teste (não afetam o jogo)
