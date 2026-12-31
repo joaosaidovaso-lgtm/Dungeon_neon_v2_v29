@@ -272,6 +272,21 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
 #top-list li.empty{justify-content:center;color:#93a7c4}
 @media (max-width:560px){.top-cols{grid-template-columns:1fr}#top-list{max-height:none}}
 
+/* combo */
+#combo[hidden]{display:none}
+#combo{position:absolute;right:.8rem;top:4.2rem;text-align:right;color:#ffd76a;text-shadow:0 3px 0 #3a1603,0 0 14px #ff8a1f;line-height:.9;pointer-events:none}
+#combo b{display:block;font-size:1.9rem;font-weight:400}
+#combo small{font-size:.7rem;letter-spacing:.12em;color:#fff}
+#combo.pop b{animation:comboPop .22s ease-out}
+@keyframes comboPop{from{transform:scale(1.55)}to{transform:scale(1)}}
+
+/* escudo */
+#b-esc{right:10rem;bottom:4.9rem;width:3.4rem;height:3.4rem;font-size:1.5rem;background:radial-gradient(circle at 35% 25%,#aef6ff,#1698c9 55%,#0a3560);border-color:#cffaff}
+#b-esc b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;font-size:1.6rem;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000}
+.pad button#b-esc.cool{opacity:.65;filter:grayscale(.6) brightness(.75)}
+.pad button#b-esc.on{box-shadow:0 0 1.4rem #7df9ff,inset 0 0 .8rem #fff;transform:scale(1.08)}
+.pad #b-talk{bottom:8.7rem}
+
 </style>
 </head>
 <body>
@@ -292,12 +307,14 @@ input{user-select:text;-webkit-user-select:text;font:700 1rem Lilita,system-ui;c
     <button class="icon-btn" data-action="fullscreen" aria-label="Tela cheia">⛶</button>
     <button class="icon-btn gold" data-action="pause" aria-label="Pausar">❚❚</button>
   </div>
+  <div id="combo" hidden><b></b><small>COMBO</small></div>
   <div id="boss" hidden><b id="boss-name"></b><div class="bar boss"><i id="boss-fill"></i></div></div>
   <span id="fps" hidden></span>
   <div id="joy"><div id="knob"></div></div>
   <div class="pad">
     <button id="b-talk" hidden>💬 Falar</button>
     <button id="b-dash" aria-label="Arrancada">⚡</button>
+    <button id="b-esc" aria-label="Escudo">🛡️<b></b></button>
     <button id="b-roll" aria-label="Rolar">↻</button>
     <button id="b-jump" aria-label="Pular">▲</button>
     <button id="b-nova" aria-label="Explosão arcana" hidden>✨</button>
@@ -852,7 +869,7 @@ let camX = 0, snapCam = true, shake = 0, hitstop = 0, clock = 0;
 const hero = {};
 function resetHero(){
   Object.assign(hero, { x:120, y:0, vx:0, vy:0, face:1, ground:true, coyote:0, jumpBuf:0, attack:0, cd:0, invuln:0, hurt:0,
-    rollT:0, rollCd:0, dashT:0, dashCd:0, novaCd:0, walk:0, dead:0, antic:0, sq:0, dustT:0 });
+    rollT:0, rollCd:0, dashT:0, dashCd:0, novaCd:0, escT:0, escCd:0, walk:0, dead:0, antic:0, sq:0, dustT:0 });
 }
 resetHero();
 
@@ -876,6 +893,7 @@ function makeFoe(spec, x, extra = {}){
 function addFoe(spec, x, extra){ const f = makeFoe(spec, x, extra); f.id = ++net.nid; if (f.kind === 'drone') f.y = 72; world.foes.push(f); return f; }
 
 function buildRoom(room){
+  comboReset();
   save.room = room;
   if (net.playing && net.role === 'host') net.rid = 1 + Math.floor(Math.random()*1e9);
   world = newWorld('dungeon', room);
@@ -964,7 +982,9 @@ function killFoe(f){
   else if (q && q.state === 1) floatText(f.x, f.y + 110, `Missão ${q.kills}/${q.goal}`, '#ffdf83', 14);
 }
 function hurtHero(amount, fromX){
+  if (hero.escT > 0 && !hero.dead) { sparks(hero.x, hero.y + 46, '#7df9ff', 8, Math.sign(fromX - hero.x)); audio.play('hit'); return; }
   if (hero.invuln > 0 || hero.dead) return;
+  comboReset();
   let rem = amount;
   if (save.shield > 0) { const a = Math.min(save.shield, Math.ceil(rem * .5)); save.shield -= a; rem -= a; }
   save.hp = Math.max(0, save.hp - rem);
@@ -995,6 +1015,7 @@ function attack(){
       damageFoe(f, c.dmg, hero.face, c.wide ? 420 : 260); n++;
     }
   }
+  if (n) comboHit();
   if (n) { hitstop = Math.max(hitstop, .045); addShake(3); }
 }
 function jump(){ hero.jumpBuf = .12; }
@@ -1039,7 +1060,7 @@ function update(dt){
   clock += dt;
   if (hitstop > 0) { hitstop -= dt; return; }
   const W = world;
-  for (const k of ['cd','attack','invuln','hurt','rollCd','rollT','dashCd','dashT','jumpBuf','novaCd']) hero[k] = Math.max(0, hero[k] - dt);
+  for (const k of ['cd','attack','invuln','hurt','rollCd','rollT','dashCd','dashT','jumpBuf','novaCd','escT','escCd']) hero[k] = Math.max(0, hero[k] - dt);
 
   if (hero.dead) {
     hero.dead += dt;
@@ -1091,6 +1112,7 @@ function update(dt){
   updateShots(dt);
   updateFoes(dt);
   updateBolts(dt);
+  comboTick(dt);
 
   // itens
   for (let i = W.drops.length - 1; i >= 0; i--) {
@@ -1131,6 +1153,20 @@ function update(dt){
     }
   }
 }
+/* escudo: 2 segundos sem tomar dano nenhum */
+function escudo(){
+  if (hero.escCd > 0 || hero.dead) return;
+  hero.escT = 2; hero.escCd = 8; audio.play('magic');
+}
+function drawEscudo(x, y, left, t){
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (left < .5 && Math.floor(t*16) % 2) g.globalAlpha = .35;        // pisca quando está acabando
+  const cy = y - 42, p = 1 + Math.sin(t*9)*.03;
+  g.drawImage(glowSprite('#22d3ee'), x - 62*p, cy - 70*p, 124*p, 140*p);
+  g.strokeStyle = '#aef6ff'; g.lineWidth = 3.5; g.beginPath(); g.ellipse(x, cy, 46*p, 58*p, 0, 0, TAU); g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, cy, 38*p, 50*p, 0, t*4, t*4 + 1.3); g.stroke();
+  g.restore();
+}
 /* poder especial do mago: explosão arcana em volta dele */
 function nova(){
   if (save.playerClass !== 'mage' || hero.novaCd > 0 || hero.dead) return;
@@ -1138,7 +1174,7 @@ function nova(){
   hero.novaCd = 6; hero.attack = .3; hero.invuln = Math.max(hero.invuln, .35);
   for (const f of world.foes.slice()) {
     const dx = f.x - hero.x;
-    if (Math.abs(dx) < R + halfWidth(f) && Math.abs(f.y - hero.y) < 170) damageFoe(f, c.dmg*1.9, Math.sign(dx) || hero.face, 560);
+    if (Math.abs(dx) < R + halfWidth(f) && Math.abs(f.y - hero.y) < 170) { damageFoe(f, c.dmg*1.9, Math.sign(dx) || hero.face, 560); comboHit(); }
   }
   novaFx(hero.x, hero.y + 46); hitstop = Math.max(hitstop, .06); addShake(9);
   if (net.playing) netSend({ t:'nova', id:net.id, x:Math.round(hero.x), y:Math.round(hero.y + 46) });
@@ -1170,7 +1206,7 @@ function updateShots(dt){
       if (s.ghost || gone || s.hit.has(f)) continue;
       const cy = f.y + bodyHeight(f);
       if (Math.abs(s.x - f.x) < halfWidth(f) + s.r && Math.abs(s.y - cy) < (f.boss ? 82 : f.kind === 'drone' ? 38 : 46)) {
-        s.hit.add(f); damageFoe(f, s.dmg, Math.sign(s.vx), 200);
+        s.hit.add(f); comboHit(); damageFoe(f, s.dmg, Math.sign(s.vx), 200);
         if (s.pierce-- <= 0) gone = true;
       }
     }
@@ -1279,6 +1315,22 @@ function nextRoom(){
     roomIntro();
   }, 650);
 }
+/* ---------- combo ---------- */
+const combo = { n:0, t:0, shown:0 };
+function comboHit(){
+  combo.n++; combo.t = 2.6;
+  if (combo.n % 10 === 0) { const bonus = Math.min(50, combo.n); earnGems(bonus); persistSoon(); audio.play('gem'); floatText(hero.x, hero.y + 140, `COMBO +${bonus} 💎`, '#ffd76a', 22); }
+}
+function comboReset(){ combo.n = 0; combo.t = 0; }
+function comboTick(dt){
+  if (combo.t > 0 && (combo.t -= dt) <= 0) combo.n = 0;
+  const show = combo.n >= 3 ? combo.n : 0;
+  if (show !== combo.shown) {
+    combo.shown = show; const c = $('#combo'); c.hidden = !show;
+    if (show) { c.firstElementChild.textContent = 'x' + show; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  }
+}
+
 function roomIntro(){
   const B = BIOMES[world.biome];
   banner(isBossRoom(world.room) ? '⚠ CHEFE ⚠' : B.name.toUpperCase(), 1800);
@@ -1589,6 +1641,7 @@ function drawHero(cam, t){
     g.restore();
   }
   g.globalAlpha = 1;
+  if (hero.escT > 0 && !hero.dead) drawEscudo(x, y, hero.escT, t);
 }
 // ---------- drones (corpo desenhado uma vez só e guardado = leve) ----------
 const droneArt = new Map(), droneGlow = new Map();
@@ -1905,6 +1958,8 @@ function updateHud(){
   const isMage = save.playerClass === 'mage';
   if (hudCache.mage !== isMage) { hudCache.mage = isMage; $('#b-nova').hidden = !isMage; }
   for (const [id, cool] of [['#b-roll', hero.rollCd > 0], ['#b-dash', hero.dashCd > 0], ['#b-nova', hero.novaCd > 0]]) if (hudCache[id] !== cool) { hudCache[id] = cool; $(id).classList.toggle('cool', cool); }
+  const esc = hero.escT > 0 ? 'on' : hero.escCd > 0 ? Math.ceil(hero.escCd) : '';
+  if (hudCache.esc !== esc) { hudCache.esc = esc; const b = $('#b-esc'); b.classList.toggle('on', esc === 'on'); b.classList.toggle('cool', typeof esc === 'number'); b.querySelector('b').textContent = typeof esc === 'number' ? esc : ''; }
 }
 let persistTimer = 0;       // salvar no meio da luta, a cada gema, travava o celular
 function persistSoon(){ refreshGems(); if (!persistTimer) persistTimer = setTimeout(() => { persistTimer = 0; persist(); }, 2000); }
@@ -1944,7 +1999,7 @@ function back(){
 }
 function goMenu(){
   if (net.playing) netLeave();
-  stopCine(); mode = 'menu'; backStack.length = 0; releaseInputs(); world = null; transitioning = false;
+  stopCine(); comboReset(); mode = 'menu'; backStack.length = 0; releaseInputs(); world = null; transitioning = false;
   $('#fade').classList.remove('on'); $('#say').hidden = true; $('#banner').classList.remove('on');
   refreshMenu(); showScreen('menu');
 }
@@ -2225,6 +2280,7 @@ $('#file-import').addEventListener('change', e => {
   press('#b-roll', roll);
   press('#b-dash', dash);
   press('#b-nova', nova);
+  press('#b-esc', escudo);
   press('#b-talk', talk);
   $('#b-auto').addEventListener('click', () => toggle('auto'));
 })();
@@ -2244,6 +2300,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyJ') attack();
   else if (e.code === 'KeyK') dash();
   else if (e.code === 'KeyQ') nova();
+  else if (e.code === 'KeyG') escudo();
   else if (e.code === 'KeyL' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') roll();
   else if (e.code === 'KeyE') talk();
   else if (e.code === 'KeyF') toggle('auto');
@@ -2488,7 +2545,7 @@ function mqttOpen(url, topic, onMessage, onState){
 
 const net = { role:null, code:'', link:null, id:randomCode(8), peerId:null, peer:null, last:0, playing:false, ready:false,
   rid:0, nid:0, mate:null, backup:null, beat:0, tSend:0, wSend:0, joinedAt:0, name:'', seq:0, rxId:null, rx:{}, ping:0, beatAt:0, rtcAt:0, rtcTry:0, diff:null };
-const NET_VER = 8;                          // os dois precisam do mesmo arquivo
+const NET_VER = 10;                          // os dois precisam do mesmo arquivo
 const isGuest = () => net.playing && net.role === 'guest';
 const topicFor = side => `dungeonneon/v30/${net.code}/${side}`;
 function mqttSend(data, lossy){ if (net.link && net.role) net.link.send(topicFor(net.role === 'host' ? 'g' : 'h'), data, lossy); }
@@ -2683,12 +2740,12 @@ function giveGem(v){ earnGems(v); persistSoon(); if (net.playing) netSend({ t:'g
 
 function netMate(m){
   if (!net.mate) net.mate = { x:+m.x, y:+m.y };
-  Object.assign(net.mate, { tx:+m.x, ty:+m.y, vx:+m.vx, vy:+m.vy, face:m.f < 0 ? -1 : 1, ground:!!m.g, atk:+m.a, roll:+m.r, dash:+m.d, hurt:+m.h, dead:!!m.dead, walk:+m.w,
+  Object.assign(net.mate, { tx:+m.x, ty:+m.y, vx:+m.vx, vy:+m.vy, face:m.f < 0 ? -1 : 1, ground:!!m.g, atk:+m.a, roll:+m.r, dash:+m.d, hurt:+m.h, es:+m.es || 0, dead:!!m.dead, walk:+m.w,
     cls:m.cls === 'mage' ? 'mage' : 'gunslinger', skin:String(m.skin), gd:m.gd === 'f' ? 'f' : 'm', color:String(m.col), wide:!!m.wide, hp:+m.hp });
 }
 function netState(){
   return { t:'p', id:net.id, x:Math.round(hero.x), y:Math.round(hero.y), vx:Math.round(hero.vx), vy:Math.round(hero.vy), f:hero.face, g:hero.ground ? 1 : 0,
-    a:+hero.attack.toFixed(2), r:+hero.rollT.toFixed(2), d:+hero.dashT.toFixed(2), h:+hero.hurt.toFixed(2), dead:hero.dead ? 1 : 0, w:+hero.walk.toFixed(2),
+    a:+hero.attack.toFixed(2), r:+hero.rollT.toFixed(2), d:+hero.dashT.toFixed(2), h:+hero.hurt.toFixed(2), es:+hero.escT.toFixed(2), dead:hero.dead ? 1 : 0, w:+hero.walk.toFixed(2),
     cls:save.playerClass, skin:save.skinId, gd:save.gender, col:core().color, wide:core().wide ? 1 : 0, hp:Math.round(save.hp) };
 }
 function netWorldState(){
@@ -2754,6 +2811,7 @@ function drawMate(cam, t){
   sprite(g, a.src, a.f, x, y, a.scale, f);
   if (!mage && m.atk > 0) drawSword(x + f*20, y - 40, f*(-.5 + (1 - m.atk/.24)*2.7), m.color);
   g.globalAlpha = 1;
+  if (m.es > 0 && !m.dead) drawEscudo(x, y, m.es, t);
   const name = (net.peer && net.peer.name) || 'Amigo';
   g.font = '17px Lilita,system-ui'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#08101f'; g.fillStyle = '#7df3ff';
   g.strokeText(m.dead ? `${name} caiu` : name, x, y - 118); g.fillText(m.dead ? `${name} caiu` : name, x, y - 118);
